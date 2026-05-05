@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Sử Đặt Tour - TravelViet</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">🌍 TravelViet</a>
+            <ul class="navbar-menu" id="auth-links">
+                <li><a href="/tours">Tours</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- History Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Lịch Sử Đặt Tour</h2>
+            
+            <div style="overflow-x: auto;">
+                <table id="bookings-table">
+                    <thead>
+                        <tr>
+                            <th>Tour</th>
+                            <th>Ngày Khởi Hành</th>
+                            <th>Số Khách</th>
+                            <th>Tổng Tiền</th>
+                            <th>Trạng Thái</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-body">
+                        <tr><td colspan="6" class="text-center">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-center mt-3">
+                <a href="/booking" class="btn btn-primary">Đặt Tour Mới</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 TravelViet. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script>
+        async function loadBookingHistory() {
+            const user = await getCurrentUser();
+            if (!user) {
+                window.location.href = '/login';
+                return;
+            }
+
+            const bookings = await fetchBookingHistory();
+            const tbody = document.getElementById('bookings-body');
+
+            if (bookings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Không có booking nào</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = bookings.map(booking => {
+                const status = booking.status === 'pending' ? '⏳ Chờ Xác Nhận' : 
+                              booking.status === 'confirmed' ? '✅ Đã Xác Nhận' : 
+                              '❌ Đã Hủy';
+                
+                return `
+                    <tr>
+                        <td>${booking.tour_id.name}</td>
+                        <td>${formatDate(booking.booking_date)}</td>
+                        <td>${booking.guests}</td>
+                        <td>${formatCurrency(booking.total_price || 0)}</td>
+                        <td>${status}</td>
+                        <td>
+                            ${booking.status === 'pending' ? 
+                                `<button class="btn btn-danger" onclick="handleCancel('${booking._id}')" style="padding: 0.5rem 1rem;">Hủy</button>` : 
+                                '<span>-</span>'
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function handleCancel(bookingId) {
+            if (confirm('Bạn có chắc chắn muốn hủy booking này?')) {
+                const success = await cancelBooking(bookingId);
+                if (success) {
+                    loadBookingHistory();
+                }
+            }
+        }
+
+        loadBookingHistory();
+    </script>
+</body>
+</html>

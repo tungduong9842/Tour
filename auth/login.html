@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - TravelViet</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">🌍 TravelViet</a>
+            <ul class="navbar-menu">
+                <li><a href="/tours">Tours</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Login Form -->
+    <div class="form-container">
+        <h2 class="section-title">Đăng Nhập</h2>
+        
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật Khẩu:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Đăng Nhập</button>
+        </form>
+
+        <p class="text-center mt-3" style="color: var(--text-light);">
+            Chưa có tài khoản? <a href="/register" style="color: var(--primary-blue);">Đăng ký ngay</a>
+        </p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 TravelViet. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    showMessage('Đăng nhập thành công!', 'success');
+                    setTimeout(() => window.location.href = '/', 1000);
+                } else {
+                    const error = await response.json();
+                    showMessage(error.error || 'Đăng nhập thất bại', 'danger');
+                }
+            } catch (err) {
+                showMessage('Lỗi: ' + err.message, 'danger');
+            }
+        });
+    </script>
+</body>
+</html>

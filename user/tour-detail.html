@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Detail - TravelViet</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">🌍 TravelViet</a>
+            <ul class="navbar-menu" id="auth-links">
+                <li><a href="/tours">Tours</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Tour Detail -->
+    <section class="section">
+        <div class="container">
+            <a href="/tours" style="color: var(--primary-blue); margin-bottom: 1rem; display: inline-block;">← Quay lại</a>
+            
+            <div id="tour-detail" style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <p>Đang tải...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 TravelViet. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script>
+        async function loadTourDetail() {
+            const params = new URLSearchParams(window.location.search);
+            const tourId = params.get('id');
+
+            if (!tourId) {
+                document.getElementById('tour-detail').innerHTML = '<p>Tour không tìm thấy</p>';
+                return;
+            }
+
+            const tour = await fetchTourDetail(tourId);
+            const container = document.getElementById('tour-detail');
+
+            if (!tour) {
+                container.innerHTML = '<p>Tour không tìm thấy</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <img src="${tour.image_url || 'https://via.placeholder.com/500x300'}" onerror="this.onerror=null;this.src='/images/tour-fallback.svg'" 
+                             alt="${tour.name}" 
+                             style="width: 100%; border-radius: 8px; object-fit: cover; height: 400px;">
+                    </div>
+                    <div>
+                        <h2 style="color: var(--primary-blue); margin-bottom: 1rem;">${tour.name}</h2>
+                        
+                        <div style="background: var(--light-bg); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                            <p style="margin-bottom: 0.5rem;"><strong>📍 Địa Điểm:</strong> ${tour.location}</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>⏱️ Thời Lượng:</strong> ${tour.duration || 'N/A'}</p>
+                            <p style="margin-bottom: 0.5rem;"><strong>👥 Max Khách:</strong> ${tour.max_guests || '50'}</p>
+                            <p style="margin-bottom: 0;"><strong>💰 Giá:</strong> <span class="card-price">${formatCurrency(tour.price)}</span></p>
+                        </div>
+
+                        <div style="background: var(--light-bg); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                            <h3 style="margin-bottom: 0.5rem;">📝 Mô Tả</h3>
+                            <p>${tour.description || 'Không có mô tả'}</p>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="bookTour('${tour._id}')" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                            Đặt Tour Ngay
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function bookTour(tourId) {
+            window.location.href = `/booking?tour=${tourId}`;
+        }
+
+        loadTourDetail();
+    </script>
+</body>
+</html>

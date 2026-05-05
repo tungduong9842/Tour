@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký - TravelViet</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">🌍 TravelViet</a>
+            <ul class="navbar-menu">
+                <li><a href="/tours">Tours</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Register Form -->
+    <div class="form-container">
+        <h2 class="section-title">Đăng Ký</h2>
+        
+        <form id="register-form">
+            <div class="form-group">
+                <label for="name">Họ Tên:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Số Điện Thoại:</label>
+                <input type="tel" id="phone" name="phone">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật Khẩu:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm-password">Xác Nhận Mật Khẩu:</label>
+                <input type="password" id="confirm-password" name="confirm-password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Đăng Ký</button>
+        </form>
+
+        <p class="text-center mt-3" style="color: var(--text-light);">
+            Đã có tài khoản? <a href="/login" style="color: var(--primary-blue);">Đăng nhập ngay</a>
+        </p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 TravelViet. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            if (password !== confirmPassword) {
+                showMessage('Mật khẩu không khớp', 'danger');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, phone, password })
+                });
+
+                if (response.ok) {
+                    showMessage('Đăng ký thành công! Vui lòng đăng nhập.', 'success');
+                    setTimeout(() => window.location.href = '/login', 1000);
+                } else {
+                    const error = await response.json();
+                    showMessage(error.error || 'Đăng ký thất bại', 'danger');
+                }
+            } catch (err) {
+                showMessage('Lỗi: ' + err.message, 'danger');
+            }
+        });
+    </script>
+</body>
+</html>

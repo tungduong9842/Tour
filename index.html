@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelViet - Hệ thống đặt tour du lịch</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">🌍 TravelViet</a>
+            <ul class="navbar-menu" id="auth-links">
+                <li><a href="/tours">Tours</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Khám Phá Thế Giới</h1>
+            <p>Trải nghiệm những chuyến du lịch tuyệt vời với TravelViet</p>
+            <a href="/tours" class="btn btn-accent">Xem Tours</a>
+        </div>
+    </section>
+
+    <div class="category-tabs" role="tablist" aria-label="Danh mục tour">
+        <button class="tab-btn active" data-target="featured">Tour Nổi Bật</button>
+        <button class="tab-btn" data-target="domestic">Tour Trong Nước</button>
+        <button class="tab-btn" data-target="international">Tour Quốc Tế</button>
+        <button class="tab-btn" data-target="budget">Du Lịch Giá Rẻ</button>
+    </div>
+
+    <aside class="sidebar-nav" id="sidebarNav">
+        <button class="hamburger-btn" aria-label="Mở menu danh mục">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="sidebar-panel">
+            <h3>Danh mục tours</h3>
+            <p>Hover hoặc nhấn để xem nhanh chương trình hiện có</p>
+            <ul class="sidebar-list" id="sidebarCategories">
+                <li class="sidebar-item active" data-target="featured">Tour Nổi Bật</li>
+                <li class="sidebar-item" data-target="domestic">Tour Trong Nước</li>
+                <li class="sidebar-item" data-target="international">Tour Quốc Tế</li>
+                <li class="sidebar-item" data-target="budget">Du Lịch Giá Rẻ</li>
+            </ul>
+            <div class="sidebar-preview" id="sidebarPreview">
+                <p>Di chuột vào mục để xem tour nổi bật.</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Tours Section -->
+    <section class="section" id="featured">
+        <div class="container">
+            <h2 class="section-title">🎯 Tour Nổi Bật</h2>
+            <p class="section-subtitle">Những gói tour trong nước và quốc tế đáng chú ý nhất hiện tại</p>
+            <div class="grid grid-3" id="featured-tours">
+                <p>Đang tải tours...</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt" id="domestic">
+        <div class="container">
+            <h2 class="section-title">🏡 Tour Trong Nước</h2>
+            <p class="section-subtitle">Các tour trong nước đáng chọn giữa thành phố và miền quê Việt Nam.</p>
+            <div class="grid grid-3" id="domestic-tours">
+                <p>Đang tải tour trong nước...</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt" id="international">
+        <div class="container">
+            <h2 class="section-title">✈️ Tour Quốc Tế</h2>
+            <p class="section-subtitle">Khám phá Bangkok, Seoul, Tokyo, Luang Prabang và các điểm đến nước ngoài hấp dẫn</p>
+            <div class="grid grid-3" id="international-tours">
+                <p>Đang tải tours quốc tế...</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="budget">
+        <div class="container">
+            <h2 class="section-title">💰 Du Lịch Giá Rẻ</h2>
+            <p class="section-subtitle">Lựa chọn tiết kiệm, phù hợp cho gia đình và cuối tuần</p>
+            <div class="grid grid-3" id="budget-tours">
+                <p>Đang tải tour giá rẻ...</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: linear-gradient(135deg, #27AE60, #229954);">
+        <div class="container">
+            <h2 class="section-title" style="color: white;">🎁 Chương Trình Khuyến Mãi</h2>
+            <div class="grid grid-3" style="gap: 20px;">
+                <div class="promo-card">
+                    <h3>🎟️ Giảm 20%</h3>
+                    <p>Phú Quốc - Chỉ có 100 chỗ</p>
+                    <code class="code">PHUQUOC20</code>
+                </div>
+                <div class="promo-card">
+                    <h3>🎯 Mua 1 Tặng 1</h3>
+                    <p>Phan Thiết Mũi Né</p>
+                    <code class="code">MUIINE2FOR1</code>
+                </div>
+                <div class="promo-card">
+                    <h3>👥 Giảm 25% Nhóm</h3>
+                    <p>5+ người - Tất cả tours</p>
+                    <code class="code">GROUP5PLUS</code>
+                </div>
+                <div class="promo-card">
+                    <h3>❄️ Mùa Đông Sa Pa</h3>
+                    <p>Giảm giá đặc biệt</p>
+                    <code class="code">WINTER20</code>
+                </div>
+                <div class="promo-card">
+                    <h3>🌙 Đặt Sớm 30 Ngày</h3>
+                    <p>Giảm 15% mọi tours</p>
+                    <code class="code">EARLY15</code>
+                </div>
+                <div class="promo-card">
+                    <h3>💑 Cặp Đôi</h3>
+                    <p>Giảm 10% + 1 bữa tối lãng mạn</p>
+                    <code class="code">COUPLE10</code>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Support Chat Button & Modal -->
+    <button id="support-chat-btn" class="support-chat-btn" onclick="toggleChatModal()" title="Nhắn tin hỗ trợ">
+        💬
+    </button>
+
+    <div id="chat-modal" class="chat-modal">
+        <div class="chat-header">
+            <h3>💬 Hỗ Trợ Khách Hàng</h3>
+            <button class="chat-close-btn" onclick="toggleChatModal()">✕</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." onkeypress="handleChatKeypress(event)">
+            <button onclick="sendChatMessage()" class="chat-send-btn">Gửi</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 TravelViet. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/support-chat.js"></script>
+    <script>
+        const categoryDefinitions = {
+            featured: {
+                title: 'Tour Nổi Bật',
+                subtitle: 'Những tour trong nước và quốc tế có chương trình khuyến mãi hấp dẫn.',
+                selector: '#featured-tours'
+            },
+            domestic: {
+                title: 'Tour Trong Nước',
+                subtitle: 'Tour miền Bắc, miền Trung, miền Nam với lịch trình đặc sắc.',
+                selector: '#domestic-tours'
+            },
+            international: {
+                title: 'Tour Quốc Tế',
+                subtitle: 'Khám phá Bangkok, Seoul, Tokyo, Luang Prabang và các điểm đến nước ngoài.',
+                selector: '#international-tours'
+            },
+            budget: {
+                title: 'Du Lịch Giá Rẻ',
+                subtitle: 'Các tour giá tốt, ngắn ngày và phù hợp túi tiền.',
+                selector: '#budget-tours'
+            }
+        };
+
+        function categorizeTour(tour) {
+            const name = (tour.name || '').toLowerCase();
+            const location = (tour.location || '').toLowerCase();
+            const price = parseFloat(tour.price) || 0;
+            const description = (tour.description || '').toLowerCase();
+
+            const internationalKeywords = ['thái lan', 'campuchia', 'lào', 'hàn quốc', 'nhật bản', 'quốc tế', 'seoul', 'tokyo', 'bangkok', 'siem reap', 'vientiane', 'osaka', 'mt. fuji'];
+            const isInternational = internationalKeywords.some(keyword => name.includes(keyword) || location.includes(keyword));
+
+            if (isInternational) {
+                return 'international';
+            }
+
+            if (price <= 2000000 || /giá rẻ|giá tốt|tiết kiệm|giá mềm|giá rẻ nhất/.test(description)) {
+                return 'budget';
+            }
+
+            return 'domestic';
+        }
+
+        function createTourCard(tour) {
+            return `
+                <div class="card">
+                    <img src="${tour.image_url || 'https://via.placeholder.com/300x200'}" alt="${tour.name}" class="card-image" onerror="this.onerror=null;this.src='/images/tour-fallback.svg'">
+                    <div class="card-body">
+                        <h3 class="card-title">${tour.name}</h3>
+                        <p class="card-text small">${tour.location}</p>
+                        <p class="card-text small">${tour.description ? tour.description.substring(0, 90) + '...' : ''}</p>
+                        <div class="card-meta">
+                            <span>⏱️ ${tour.duration || 'N/A'}</span>
+                            <span>👥 Tối đa: ${tour.max_guests} người</span>
+                        </div>
+                        <div class="d-flex justify-between align-center" style="margin-top: 10px; gap: 10px; flex-wrap: wrap;">
+                            <span class="card-price">${formatCurrency(tour.price)}</span>
+                            <a href="/booking?tour=${tour.id}" class="btn btn-primary btn-sm">Đặt Ngay</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSection(sectionId, tours) {
+            const container = document.querySelector(categoryDefinitions[sectionId].selector);
+            if (!container) return;
+            if (!tours.length) {
+                container.innerHTML = '<p>Không có tour phù hợp.</p>';
+                return;
+            }
+            container.innerHTML = tours.slice(0, 6).map(createTourCard).join('');
+        }
+
+        function setActiveTab(target) {
+            document.querySelectorAll('.tab-btn').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.target === target);
+            });
+        }
+
+        function renderSidebarPreview(category, tours) {
+            const preview = document.getElementById('sidebarPreview');
+            if (!preview) return;
+            if (!tours.length) {
+                preview.innerHTML = '<p>Không có tour phù hợp trong mục này.</p>';
+                return;
+            }
+            preview.innerHTML = `
+                <h4>${categoryDefinitions[category].title}</h4>
+                <ul class="preview-list">
+                    ${tours.slice(0, 4).map(t => `<li><strong>${t.name}</strong><span>${formatCurrency(t.price)}</span></li>`).join('')}
+                </ul>
+            `;
+        }
+
+        function setActiveCategory(category) {
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.target === category);
+            });
+            setActiveTab(category);
+
+            const section = document.getElementById(category);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        async function loadHomeTours() {
+            const tours = await fetchTours();
+            if (!tours.length) {
+                document.getElementById('featured-tours').innerHTML = '<p>Không có tours nào</p>';
+                document.getElementById('domestic-tours').innerHTML = '<p>Không có tour trong nước</p>';
+                document.getElementById('international-tours').innerHTML = '<p>Không có tours quốc tế</p>';
+                document.getElementById('budget-tours').innerHTML = '<p>Không có tour giá rẻ</p>';
+                return;
+            }
+
+            const featured = [...tours].sort((a, b) => b.price - a.price).slice(0, 6);
+            const domestic = tours.filter(tour => categorizeTour(tour) === 'domestic');
+            const international = tours.filter(tour => categorizeTour(tour) === 'international');
+            const budget = tours.filter(tour => categorizeTour(tour) === 'budget');
+
+            renderSection('featured', featured);
+            renderSection('domestic', domestic);
+            renderSection('international', international);
+            renderSection('budget', budget);
+
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.addEventListener('mouseenter', () => {
+                    const target = item.dataset.target;
+                    const list = target === 'featured' ? featured : target === 'domestic' ? domestic : target === 'international' ? international : budget;
+                    renderSidebarPreview(target, list);
+                });
+                item.addEventListener('click', () => setActiveCategory(item.dataset.target));
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => setActiveCategory(btn.dataset.target));
+            });
+
+            document.getElementById('sidebarNav').querySelector('.hamburger-btn').addEventListener('click', () => {
+                document.getElementById('sidebarNav').classList.toggle('open');
+            });
+
+            renderSidebarPreview('featured', featured);
+        }
+
+        loadHomeTours();
+    </script>
+</body>
+</html>

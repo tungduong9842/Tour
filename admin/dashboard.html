@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - TravelViet</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .admin-nav button {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            background: white;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .admin-nav button.active {
+            border-bottom-color: var(--primary-blue);
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">🌍 TravelViet Admin</a>
+            <ul class="navbar-menu">
+                <li><a href="#" onclick="logout()">Đăng Xuất</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Admin Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Admin Dashboard</h2>
+
+            <!-- Statistics -->
+            <div class="grid grid-3" id="stats-container" style="margin-bottom: 3rem;">
+                <div class="stat-card">
+                    <h3>Tổng Users</h3>
+                    <p class="number" id="stat-users">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Tổng Tours</h3>
+                    <p class="number" id="stat-tours">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Tổng Bookings</h3>
+                    <p class="number" id="stat-bookings">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Chờ Xác Nhận</h3>
+                    <p class="number" id="stat-pending">0</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="admin-nav">
+                <button class="tab-btn active" onclick="switchTab('bookings')">📋 Bookings</button>
+                <button class="tab-btn" onclick="switchTab('tours')">🎫 Tours</button>
+                <button class="tab-btn" onclick="switchTab('users')">👥 Users</button>
+            </div>
+
+            <!-- Bookings Tab -->
+            <div id="bookings" class="tab-content active">
+                <h3>Quản Lý Bookings</h3>
+                <div style="overflow-x: auto; margin-top: 1.5rem;">
+                    <table id="bookings-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Tour</th>
+                                <th>Ngày</th>
+                                <th>Khách</th>
+                                <th>Tiền</th>
+                                <th>Trạng Thái</th>
+                                <th>Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-body">
+                            <tr><td colspan="7" class="text-center">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tours Tab -->
+            <div id="tours" class="tab-content">
+                <h3>Quản Lý Tours</h3>
+                <button class="btn btn-primary" onclick="showAddTourForm()" style="margin-top: 1rem;">➕ Thêm Tour Mới</button>
+                <div style="overflow-x: auto; margin-top: 1.5rem;">
+                    <table id="tours-table">
+                        <thead>
+                            <tr>
+                                <th>Tên</th>
+                                <th>Địa Điểm</th>
+                                <th>Giá</th>
+                                <th>Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tours-body">
+                            <tr><td colspan="4" class="text-center">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="users" class="tab-content">
+                <h3>Quản Lý Users</h3>
+                <div style="overflow-x: auto; margin-top: 1.5rem;">
+                    <table id="users-table">
+                        <thead>
+                            <tr>
+                                <th>Tên</th>
+                                <th>Email</th>
+                                <th>Điện Thoại</th>
+                                <th>Role</th>
+                                <th>Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-body">
+                            <tr><td colspan="5" class="text-center">Đang tải...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 TravelViet. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script>
+        async function initAdmin() {
+            const user = await getCurrentUser();
+            if (!user || user.role !== 'admin') {
+                window.location.href = '/login';
+                return;
+            }
+
+            loadDashboard();
+        }
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/dashboard`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('stat-users').textContent = data.totalUsers;
+                    document.getElementById('stat-tours').textContent = data.totalTours;
+                    document.getElementById('stat-bookings').textContent = data.totalBookings;
+                    document.getElementById('stat-pending').textContent = data.pendingBookings;
+                }
+            } catch (err) {
+                console.error('Error loading dashboard:', err);
+            }
+
+            loadBookings();
+            loadTours();
+            loadUsers();
+        }
+
+        async function loadBookings() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/bookings`);
+                if (response.ok) {
+                    const bookings = await response.json();
+                    const tbody = document.getElementById('bookings-body');
+                    
+                    if (bookings.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center">Không có booking nào</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = bookings.map(b => `
+                        <tr>
+                            <td>${b.user_id.name}</td>
+                            <td>${b.tour_id.name}</td>
+                            <td>${formatDate(b.booking_date)}</td>
+                            <td>${b.guests}</td>
+                            <td>${formatCurrency(b.total_price || 0)}</td>
+                            <td>
+                                <select onchange="updateBookingStatus('${b._id}', this.value)" style="padding: 0.5rem;">
+                                    <option value="pending" ${b.status === 'pending' ? 'selected' : ''}>Chờ</option>
+                                    <option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>Xác Nhận</option>
+                                    <option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>Hủy</option>
+                                </select>
+                            </td>
+                            <td>
+                                <button class="btn btn-danger" onclick="deleteBooking('${b._id}')" style="padding: 0.5rem 1rem;">Xóa</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Error loading bookings:', err);
+            }
+        }
+
+        async function loadTours() {
+            try {
+                const response = await fetch(`${API_BASE}/tours`);
+                if (response.ok) {
+                    const tours = await response.json();
+                    const tbody = document.getElementById('tours-body');
+                    
+                    if (tours.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="text-center">Không có tour nào</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = tours.map(t => `
+                        <tr>
+                            <td>${t.name}</td>
+                            <td>${t.location}</td>
+                            <td>${formatCurrency(t.price)}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editTour('${t._id}')" style="padding: 0.5rem 1rem; margin-right: 0.5rem;">Sửa</button>
+                                <button class="btn btn-danger" onclick="deleteTour('${t._id}')" style="padding: 0.5rem 1rem;">Xóa</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Error loading tours:', err);
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/users`);
+                if (response.ok) {
+                    const users = await response.json();
+                    const tbody = document.getElementById('users-body');
+                    
+                    if (users.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center">Không có user nào</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = users.map(u => `
+                        <tr>
+                            <td>${u.name}</td>
+                            <td>${u.email}</td>
+                            <td>${u.phone || '-'}</td>
+                            <td>${u.role}</td>
+                            <td>
+                                <button class="btn btn-danger" onclick="deleteUser('${u._id}')" style="padding: 0.5rem 1rem;">Xóa</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Error loading users:', err);
+            }
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        async function updateBookingStatus(bookingId, status) {
+            try {
+                const response = await fetch(`${API_BASE}/admin/bookings/${bookingId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+
+                if (response.ok) {
+                    showMessage('Cập nhật thành công', 'success');
+                    loadBookings();
+                }
+            } catch (err) {
+                showMessage('Lỗi cập nhật', 'danger');
+            }
+        }
+
+        async function deleteTour(tourId) {
+            if (!confirm('Xóa tour này?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/tours/${tourId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('Xóa thành công', 'success');
+                    loadTours();
+                }
+            } catch (err) {
+                showMessage('Lỗi xóa', 'danger');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Xóa user này?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('Xóa thành công', 'success');
+                    loadUsers();
+                }
+            } catch (err) {
+                showMessage('Lỗi xóa', 'danger');
+            }
+        }
+
+        async function deleteBooking(bookingId) {
+            if (!confirm('Xóa booking này?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/bookings/${bookingId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('Xóa booking thành công', 'success');
+                    loadBookings();
+                    loadDashboard();
+                }
+            } catch (err) {
+                showMessage('Lỗi xóa', 'danger');
+            }
+        }
+
+        function showAddTourForm() {
+            showTourModal();
+        }
+
+        function editTour(tourId) {
+            showTourModal(tourId);
+        }
+
+        async function showTourModal(tourId = null) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+            `;
+
+            let tour = null;
+            if (tourId) {
+                const response = await fetch(`${API_BASE}/tours/${tourId}`);
+                if (response.ok) {
+                    tour = await response.json();
+                }
+            }
+
+            modal.innerHTML = `
+                <div class="form-container" style="max-width: 600px; background: white; padding: 2rem; border-radius: 8px;">
+                    <h3>${tourId ? 'Sửa Tour' : 'Thêm Tour Mới'}</h3>
+                    <form id="tour-form">
+                        <div class="form-group">
+                            <label>Tên Tour:</label>
+                            <input type="text" name="name" required value="${tour?.name || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Địa Điểm:</label>
+                            <input type="text" name="location" required value="${tour?.location || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Mô Tả:</label>
+                            <textarea name="description">${tour?.description || ''}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Giá (VND):</label>
+                            <input type="number" name="price" required value="${tour?.price || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Thời Lượng:</label>
+                            <input type="text" name="duration" value="${tour?.duration || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Max Khách:</label>
+                            <input type="number" name="max_guests" value="${tour?.max_guests || '50'}">
+                        </div>
+                        <div class="form-group">
+                            <label>Ảnh URL:</label>
+                            <input type="text" name="image_url" value="${tour?.image_url || ''}">
+                        </div>
+                        <div style="display: flex; gap: 1rem;">
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">Lưu</button>
+                            <button type="button" class="btn" style="flex: 1; background: #ccc; color: black;" onclick="this.closest('div').parentElement.remove()">Hủy</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            document.getElementById('tour-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData(e.target);
+                const data = Object.fromEntries(formData);
+                data.price = parseInt(data.price);
+                data.max_guests = parseInt(data.max_guests);
+
+                try {
+                    const url = tourId ? `${API_BASE}/tours/${tourId}` : `${API_BASE}/tours`;
+                    const method = tourId ? 'PUT' : 'POST';
+
+                    const response = await fetch(url, {
+                        method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (response.ok) {
+                        showMessage(tourId ? 'Cập nhật thành công' : 'Thêm tour thành công', 'success');
+                        modal.remove();
+                        loadTours();
+                    } else {
+                        const error = await response.json();
+                        showMessage(error.error || 'Lỗi', 'danger');
+                    }
+                } catch (err) {
+                    showMessage('Lỗi: ' + err.message, 'danger');
+                }
+            });
+        }
+
+        initAdmin();
+    </script>
+</body>
+</html>

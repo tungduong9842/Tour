@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt Tour - TravelViet</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .support-chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #27AE60 0%, #229954 100%);
+            color: white;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 999;
+        }
+
+        .support-chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(39, 174, 96, 0.6);
+        }
+
+        .chat-modal {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            max-height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 40px rgba(0, 0, 0, 0.16);
+            z-index: 1000;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .chat-modal.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #27AE60 0%, #229954 100%);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .chat-close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-close-btn:hover {
+            opacity: 0.8;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #F8F9FA;
+            min-height: 250px;
+            max-height: 350px;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+
+        .chat-message.support {
+            justify-content: flex-start;
+        }
+
+        .chat-message-content {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+        }
+
+        .chat-message.user .chat-message-content {
+            background: #27AE60;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message.support .chat-message-content {
+            background: #E8E8E8;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #E0E0E0;
+        }
+
+        #chat-input {
+            flex: 1;
+            border: 1px solid #D0D0D0;
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        #chat-input:focus {
+            outline: none;
+            border-color: #27AE60;
+        }
+
+        .chat-send-btn {
+            background: #27AE60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .chat-send-btn:hover {
+            background: #229954;
+        }
+
+        @media (max-width: 480px) {
+            .chat-modal {
+                width: calc(100vw - 20px);
+                bottom: 80px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">🌍 TravelViet</a>
+            <ul class="navbar-menu" id="auth-links">
+                <li><a href="/tours">Tours</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Booking Form -->
+    <section class="section">
+        <div class="container">
+            <div class="form-container" style="max-width: 700px;">
+                <h2 class="section-title">📋 Đặt Tour</h2>
+                
+                <!-- Promo Info -->
+                <div style="background: #E8F8F5; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid #27AE60;">
+                    <p style="font-size: 0.9rem; color: #27AE60; margin: 0;">
+                        💡 <strong>Tip:</strong> Sử dụng mã giảm giá (PHUQUOC20, GROUP5PLUS, EARLY15, v.v.) để nhận ưu đãi!
+                    </p>
+                </div>
+                
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label for="tour">🎫 Chọn Tour:</label>
+                        <select id="tour" name="tour" required>
+                            <option value="">-- Chọn một tour --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">📅 Ngày Khởi Hành:</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="guests">👥 Số Khách:</label>
+                        <input type="number" id="guests" name="guests" min="1" max="50" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="discount-code">🎟️ Mã Giảm Giá (Tùy Chọn):</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="discount-code" name="discount-code" placeholder="VD: PHUQUOC20" style="flex: 1;">
+                            <button type="button" class="btn btn-secondary" onclick="applyDiscount()">Áp Dụng</button>
+                        </div>
+                        <p id="discount-message" style="color: #27AE60; font-size: 0.9rem; margin-top: 0.5rem;"></p>
+                    </div>
+
+                    <div style="background: #F0F7FF; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Giá gốc:</span>
+                            <span id="original-price">0 VND</span>
+                        </div>
+                        <div id="discount-display" style="display: none; color: #E74C3C;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Giảm giá:</span>
+                                <span id="discount-amount">- 0 VND</span>
+                            </div>
+                        </div>
+                        <div style="border-top: 2px solid #27AE60; padding-top: 0.5rem; margin-top: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2rem;">
+                                <span>💰 Tổng Tiền:</span>
+                                <span id="total-price" class="card-price">0 VND</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Information Section -->
+                    <div style="background: #FFF3E0; padding: 1rem; border-radius: 8px; margin: 1.5rem 0; border-left: 4px solid #FF9800;">
+                        <h3 style="margin-top: 0; color: #F57C00; font-size: 1rem;">💳 Thông Tin Thanh Toán</h3>
+                        
+                        <div class="form-group">
+                            <label for="payment-method">Phương Thức Thanh Toán:</label>
+                            <select id="payment-method" name="payment-method" style="width: 100%;">
+                                <option value="card">💳 Thẻ Tín Dụng / Ghi Nợ</option>
+                                <option value="bank">🏦 Chuyển Khoản Ngân Hàng</option>
+                                <option value="momo">📱 Mobile Money (MoMo)</option>
+                            </select>
+                        </div>
+
+                        <div id="card-payment" style="display: block;">
+                            <div class="form-group">
+                                <label for="card-number">Số Thẻ (16 chữ số):</label>
+                                <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19" style="width: 100%;">
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="form-group">
+                                    <label for="card-expiry">Hết Hạn (MM/YY):</label>
+                                    <input type="text" id="card-expiry" placeholder="12/25" maxlength="5" style="width: 100%;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="card-cvv">CVV (3-4 chữ số):</label>
+                                    <input type="password" id="card-cvv" placeholder="***" maxlength="4" style="width: 100%;">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="card-holder">Tên Chủ Thẻ:</label>
+                                <input type="text" id="card-holder" placeholder="FULL NAME" style="width: 100%; text-transform: uppercase;">
+                            </div>
+                        </div>
+
+                        <div id="bank-payment" style="display: none;">
+                            <p style="font-size: 0.9rem; color: #555; background: #F5F5F5; padding: 1rem; border-radius: 6px; margin: 0;">
+                                <strong>📋 Thông tin chuyển khoản:</strong><br>
+                                Ngân hàng: Vietcombank<br>
+                                Số tài khoản: 0123 456 789 00<br>
+                                Tên: TRAVEL VIET COMPANY<br>
+                                <strong>Nội dung:</strong> Đặt tour - [Tên khách hàng]
+                            </p>
+                        </div>
+
+                        <div id="momo-payment" style="display: none;">
+                            <p style="font-size: 0.9rem; color: #555; background: #F5F5F5; padding: 1rem; border-radius: 6px; margin: 0;">
+                                <strong>📱 MoMo SĐT: 0987 654 321</strong><br>
+                                Quét mã QR hoặc chuyển tiền trực tiếp (demo mode)
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 1rem; font-size: 1.1rem;">✅ Xác Nhận Đặt & Thanh Toán</button>
+                </form>
+
+                <p class="text-center mt-3" style="color: var(--text-light);">
+                    <a href="/history" style="color: var(--primary-blue);">📅 Xem lịch sử đặt tour</a> | <a href="/tours" style="color: var(--primary-blue);">← Quay lại danh sách</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Support Chat Button & Modal -->
+    <button id="support-chat-btn" class="support-chat-btn" onclick="toggleChatModal()" title="Nhắn tin hỗ trợ">
+        💬
+    </button>
+
+    <div id="chat-modal" class="chat-modal">
+        <div class="chat-header">
+            <h3>💬 Hỗ Trợ Khách Hàng</h3>
+            <button class="chat-close-btn" onclick="toggleChatModal()">✕</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." onkeypress="handleChatKeypress(event)">
+            <button onclick="sendChatMessage()" class="chat-send-btn">Gửi</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 TravelViet. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/support-chat.js"></script>
+    <script>
+        let selectedTourPrice = 0;
+        let selectedTourId = null;
+        let currentDiscount = 0;
+        let allTours = [];
+
+        // Discount codes database
+        const discountCodes = {
+            'PHUQUOC20': { percent: 20, name: 'Phú Quốc 20%' },
+            'MUIINE2FOR1': { percent: 50, name: 'Mũi Né - Mua 1 Tặng 1 (50% giảm)' },
+            'GROUP5PLUS': { percent: 25, name: 'Nhóm 5+ người 25%' },
+            'WINTER20': { percent: 20, name: 'Mùa Đông Sa Pa 20%' },
+            'EARLY15': { percent: 15, name: 'Đặt sớm 30 ngày 15%' },
+            'COUPLE10': { percent: 10, name: 'Cặp đôi 10%' },
+            'TRAVELVIET5': { percent: 5, name: 'Khách hàng thân thiết 5%' },
+            'SUMMER18': { percent: 18, name: 'Mùa hè 18%' }
+        };
+
+        async function initBookingForm() {
+            const user = await getCurrentUser();
+            if (!user) {
+                window.location.href = '/login';
+                return;
+            }
+
+            allTours = await fetchTours();
+            const tourSelect = document.getElementById('tour');
+            const urlParams = new URLSearchParams(window.location.search);
+            const selectedTourIdParam = urlParams.get('tour');
+
+            allTours.forEach(tour => {
+                const option = document.createElement('option');
+                option.value = tour.id;
+                option.textContent = `${tour.name} - ${formatCurrency(tour.price)}`;
+                tourSelect.appendChild(option);
+                
+                if (tour.id == selectedTourIdParam) {
+                    tourSelect.value = tour.id;
+                    selectedTourId = tour.id;
+                    selectedTourPrice = tour.price;
+                    updateTotalPrice();
+                }
+            });
+
+            tourSelect.addEventListener('change', (e) => {
+                const selected = allTours.find(t => t.id == e.target.value);
+                if (selected) {
+                    selectedTourId = selected.id;
+                    selectedTourPrice = selected.price;
+                    currentDiscount = 0;
+                    document.getElementById('discount-code').value = '';
+                    document.getElementById('discount-message').textContent = '';
+                    updateTotalPrice();
+                }
+            });
+
+            document.getElementById('guests').addEventListener('change', updateTotalPrice);
+        }
+
+        function applyDiscount() {
+            const code = document.getElementById('discount-code').value.toUpperCase().trim();
+            const message = document.getElementById('discount-message');
+
+            if (!code) {
+                message.textContent = '';
+                currentDiscount = 0;
+                updateTotalPrice();
+                return;
+            }
+
+            if (discountCodes[code]) {
+                currentDiscount = discountCodes[code].percent;
+                message.textContent = `✅ Mã giảm giá "${code}" đã áp dụng: Giảm ${currentDiscount}% - ${discountCodes[code].name}`;
+                message.style.color = '#27AE60';
+                updateTotalPrice();
+            } else {
+                message.textContent = `❌ Mã giảm giá không hợp lệ`;
+                message.style.color = '#E74C3C';
+                currentDiscount = 0;
+                updateTotalPrice();
+            }
+        }
+
+        function updateTotalPrice() {
+            const guests = parseInt(document.getElementById('guests').value) || 1;
+            const originalTotal = selectedTourPrice * guests;
+            const discountAmount = Math.floor(originalTotal * (currentDiscount / 100));
+            const finalTotal = originalTotal - discountAmount;
+
+            document.getElementById('original-price').textContent = formatCurrency(originalTotal);
+            
+            if (currentDiscount > 0) {
+                document.getElementById('discount-display').style.display = 'flex';
+                document.getElementById('discount-amount').textContent = `- ${formatCurrency(discountAmount)} (${currentDiscount}%)`;
+            } else {
+                document.getElementById('discount-display').style.display = 'none';
+            }
+
+            document.getElementById('total-price').textContent = formatCurrency(finalTotal);
+        }
+
+        // Payment method switcher
+        document.getElementById('payment-method').addEventListener('change', (e) => {
+            document.getElementById('card-payment').style.display = e.target.value === 'card' ? 'block' : 'none';
+            document.getElementById('bank-payment').style.display = e.target.value === 'bank' ? 'block' : 'none';
+            document.getElementById('momo-payment').style.display = e.target.value === 'momo' ? 'block' : 'none';
+        });
+
+        document.getElementById('booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const tourId = document.getElementById('tour').value;
+            const date = document.getElementById('date').value;
+            const guests = document.getElementById('guests').value;
+            const promoCode = document.getElementById('discount-code').value.toUpperCase().trim();
+            const paymentMethod = document.getElementById('payment-method').value;
+
+            if (!tourId) {
+                showMessage('Vui lòng chọn tour', 'danger');
+                return;
+            }
+
+            // Basic payment validation
+            if (paymentMethod === 'card') {
+                const cardNumber = document.getElementById('card-number').value.replace(/\s/g, '');
+                const cardExpiry = document.getElementById('card-expiry').value;
+                const cardCvv = document.getElementById('card-cvv').value;
+                const cardHolder = document.getElementById('card-holder').value;
+
+                if (!cardNumber || cardNumber.length !== 16 || !/^[0-9]+$/.test(cardNumber)) {
+                    showMessage('Số thẻ không hợp lệ (phải 16 chữ số)', 'danger');
+                    return;
+                }
+                if (!cardExpiry || !cardExpiry.match(/^\d{2}\/\d{2}$/)) {
+                    showMessage('Hết hạn không hợp lệ (MM/YY)', 'danger');
+                    return;
+                }
+                if (!cardCvv || cardCvv.length < 3 || cardCvv.length > 4) {
+                    showMessage('CVV không hợp lệ (3-4 chữ số)', 'danger');
+                    return;
+                }
+                if (!cardHolder.trim()) {
+                    showMessage('Vui lòng nhập tên chủ thẻ', 'danger');
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch('/api/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tour_id: parseInt(tourId),
+                        guests: parseInt(guests),
+                        booking_date: date,
+                        promo_code: promoCode || null,
+                        payment_method: paymentMethod
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    showMessage(error.error || 'Lỗi khi đặt tour', 'danger');
+                    return;
+                }
+
+                const result = await response.json();
+                showMessage('✅ Đặt tour thành công! Cảm ơn bạn!', 'success');
+                
+                if (result.booking.promoApplied) {
+                    showMessage(`✅ Áp dụng mã giảm giá: ${result.booking.promoApplied}`, 'success');
+                }
+                
+                setTimeout(() => window.location.href = '/history', 2000);
+            } catch (error) {
+                showMessage('Lỗi: ' + error.message, 'danger');
+            }
+        });
+
+        // Chat functions
+        let chatMessages = JSON.parse(localStorage.getItem('chatMessages')) || [];
+        let isFirstMessage = true;
+
+        function toggleChatModal() {
+            const modal = document.getElementById('chat-modal');
+            modal.classList.toggle('active');
+            if (modal.classList.contains('active')) {
+                loadChatMessages();
+                document.getElementById('chat-input').focus();
+                if (isFirstMessage) {
+                    isFirstMessage = false;
+                    addChatMessage('support', 'Xin chào! 👋 Chúng tôi có thể giúp gì cho bạn? Hỏi về tour, thanh toán, hoặc bất kỳ điều gì khác.');
+                }
+            }
+        }
+
+        function addChatMessage(sender, text) {
+            chatMessages.push({ sender, text, timestamp: new Date().toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}) });
+            localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+            displayChatMessages();
+        }
+
+        function displayChatMessages() {
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.innerHTML = chatMessages.map(msg => `
+                <div class="chat-message ${msg.sender}">
+                    <div class="chat-message-content">
+                        ${msg.text}
+                        <div style="font-size: 0.75rem; opacity: 0.7; margin-top: 0.3rem;">${msg.timestamp}</div>
+                    </div>
+                </div>
+            `).join('');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function loadChatMessages() {
+            displayChatMessages();
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addChatMessage('user', text);
+            input.value = '';
+
+            // Simulate support response
+            setTimeout(() => {
+                const responses = [
+                    'Cảm ơn bạn! Chúng tôi đang xem xét câu hỏi của bạn. 😊',
+                    'Bạn có thể liên hệ với chúng tôi qua email: support@travelviet.com',
+                    'Chúng tôi sẽ phản hồi bạn trong vòng 24h! 📧',
+                    'Cảm ơn bạn đã tin tưởng TravelViet! 🙏',
+                    'Nếu bạn cần hỗ trợ khẩn cấp, vui lòng gọi: 0987-654-321'
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addChatMessage('support', randomResponse);
+            }, 800);
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        initBookingForm();
+    </script>
+</body>
+</html>

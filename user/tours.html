@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Sách Tours - TravelViet</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Hamburger Menu Styles */
+        .hamburger-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #27AE60;
+            padding: 0.5rem 1rem;
+            z-index: 1001;
+        }
+
+        .hamburger-btn.active::before {
+            content: '✕';
+        }
+
+        .hamburger-btn:not(.active)::before {
+            content: '☰';
+        }
+
+        .category-sidebar {
+            position: fixed;
+            left: -250px;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #27AE60 0%, #229954 100%);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            padding-top: 70px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+        }
+
+        .category-sidebar.active {
+            left: 0;
+        }
+
+        .category-sidebar h3 {
+            color: white;
+            text-align: center;
+            padding: 1rem 0;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .category-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .category-item {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .category-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover {
+            background: rgba(255,255,255,0.1);
+            padding-left: 2rem;
+        }
+
+        .category-btn.active {
+            background: rgba(255,255,255,0.2);
+            font-weight: bold;
+            padding-left: 2rem;
+        }
+
+        .category-icon {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        .category-title {
+            text-align: center;
+            color: #27AE60;
+            margin: 2rem 0 1rem 0;
+            font-size: 1.5rem;
+        }
+
+        .category-desc {
+            text-align: center;
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hamburger-btn {
+                display: block;
+            }
+
+            .navbar-menu {
+                display: none;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .hamburger-btn {
+                display: none;
+            }
+
+            .category-sidebar {
+                position: relative;
+                left: 0;
+                width: 250px;
+                height: auto;
+                background: #f8f9fa;
+                box-shadow: none;
+                padding-top: 0;
+            }
+
+            .category-sidebar h3 {
+                color: #27AE60;
+                border-bottom: 2px solid #27AE60;
+            }
+
+            .category-btn {
+                color: #333;
+            }
+
+            .category-btn:hover {
+                background: #e8f8f0;
+            }
+
+            .category-btn.active {
+                background: #e8f8f0;
+                color: #27AE60;
+                font-weight: bold;
+            }
+
+            .overlay {
+                display: none !important;
+            }
+
+            .tours-wrapper {
+                display: flex;
+                gap: 2rem;
+            }
+
+            .sidebar-column {
+                flex: 0 0 250px;
+            }
+
+            .content-column {
+                flex: 1;
+            }
+        }
+
+        .promo-badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .region-badge {
+            display: inline-block;
+            background: rgba(0, 82, 218, 0.12);
+            color: #0052da;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
+        .filter-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 1rem;
+            padding: 0 10px;
+        }
+
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .filter-chip {
+            border: 1px solid rgba(0, 82, 218, 0.2);
+            background: white;
+            color: var(--text-dark);
+            padding: 0.65rem 1rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-chip.active,
+        .filter-chip:hover {
+            background: var(--primary-blue);
+            color: white;
+            border-color: transparent;
+        }
+
+        .search-row {
+            display: grid;
+            gap: 0.75rem;
+            margin-bottom: 1.75rem;
+            align-items: center;
+        }
+
+        .search-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .filter-input {
+            padding: 0.75rem 0.9rem;
+            border: 2px solid #27AE60;
+            border-radius: 8px;
+            min-width: 180px;
+            font-size: 1rem;
+        }
+
+        .search-controls label {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .promo-code {
+            display: inline-block;
+            margin-left: 0.5rem;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 3px;
+        }
+
+        .region-heading .category-heading {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: rgba(255,255,255,0.9);
+            font-weight: bold;
+            opacity: 0.9;
+            pointer-events: none;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <button class="hamburger-btn" id="hamburger-btn"></button>
+            <a href="/" class="navbar-brand">🌍 TravelViet</a>
+            <ul class="navbar-menu" id="auth-links">
+                <li><a href="/tours">Tours</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sidebar & Tours Container -->
+    <div class="tours-wrapper" style="display: flex; max-width: 1200px; margin: 0 auto;">
+        <!-- Category Sidebar -->
+        <aside class="category-sidebar" id="category-sidebar">
+            <h3>📂 DANH MỤC TOURS</h3>
+            <ul class="category-list">
+                <li class="category-item">
+                    <button class="category-btn active" data-category="all">
+                        <span class="category-icon">⭐</span> Tất Cả Tours
+                    </button>
+                </li>
+                <li class="category-item">
+                    <button class="category-btn" data-category="featured">
+                        <span class="category-icon">🏆</span> Tour Nổi Bật
+                    </button>
+                </li>
+                <li class="category-item">
+                    <button class="category-btn" data-category="international">
+                        <span class="category-icon">✈️</span> Tour Quốc Tế
+                    </button>
+                </li>
+                <li class="category-item">
+                    <button class="category-btn" data-category="budget">
+                        <span class="category-icon">💰</span> Giá Rẻ
+                    </button>
+                </li>
+                <li class="category-item region-heading">
+                    <span class="category-heading">🌍 Vùng Miền</span>
+                </li>
+                <li class="category-item">
+                    <button class="category-btn" data-category="north">
+                        <span class="category-icon">🏔️</span> Miền Bắc
+                    </button>
+                </li>
+                <li class="category-item">
+                    <button class="category-btn" data-category="central">
+                        <span class="category-icon">🏜️</span> Miền Trung
+                    </button>
+                </li>
+                <li class="category-item">
+                    <button class="category-btn" data-category="south">
+                        <span class="category-icon">🌴</span> Miền Nam
+                    </button>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Tours Section -->
+        <section class="section" style="flex: 1; padding: 2rem 1rem;">
+            <div class="container">
+                <h2 class="category-title" id="category-title">📍 Tất Cả Tours</h2>
+                <p class="category-desc" id="category-desc"></p>
+                
+                <!-- Filter Chips + Search -->
+                <div class="filter-row">
+                    <div class="filter-chips">
+                        <button class="filter-chip active" data-category="all">Tất cả</button>
+                        <button class="filter-chip" data-category="featured">Nổi bật</button>
+                        <button class="filter-chip" data-category="international">Quốc tế</button>
+                        <button class="filter-chip" data-category="budget">Giá rẻ</button>
+                        <button class="filter-chip" data-category="north">Miền Bắc</button>
+                        <button class="filter-chip" data-category="central">Miền Trung</button>
+                        <button class="filter-chip" data-category="south">Miền Nam</button>
+                    </div>
+                </div>
+                <div class="search-row">
+                    <div class="search-box">
+                        <input type="text" id="search-input" placeholder="🔍 Tìm kiếm tour..." class="filter-input" />
+                    </div>
+                    <div class="search-controls">
+                        <label>
+                            Số khách
+                            <input type="number" id="guests-input" class="filter-input" min="1" max="20" value="1" />
+                        </label>
+                        <label>
+                            Ngày dự kiến
+                            <input type="date" id="date-input" class="filter-input" />
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-3" id="tours-container">
+                    <p>Đang tải tours...</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Support Chat Button & Modal -->
+    <button id="support-chat-btn" class="support-chat-btn" onclick="toggleChatModal()" title="Nhắn tin hỗ trợ">
+        💬
+    </button>
+
+    <div id="chat-modal" class="chat-modal">
+        <div class="chat-header">
+            <h3>💬 Hỗ Trợ Khách Hàng</h3>
+            <button class="chat-close-btn" onclick="toggleChatModal()">✕</button>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Nhập tin nhắn..." onkeypress="handleChatKeypress(event)">
+            <button onclick="sendChatMessage()" class="chat-send-btn">Gửi</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 TravelViet. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+
+    <script src="/js/app.js"></script>
+    <script src="/js/support-chat.js"></script>
+    <script>
+        let allTours = [];
+        let currentCategory = 'all';
+
+        const categoryDescriptions = {
+            'all': '31 tours đặc sắc trong cả nước và quốc tế',
+            'featured': 'Những tours nổi bật nhất với khuyến mãi hấp dẫn',
+            'international': 'Khám phá những điểm đến quốc tế thú vị',
+            'budget': 'Du lịch giá rẻ - Tiết kiệm chi phí tối đa',
+            'north': 'Tour miền Bắc: thiên nhiên, cao nguyên, di sản văn hóa',
+            'central': 'Tour miền Trung: biển đảo, phố cổ và ẩm thực đặc sắc',
+            'south': 'Tour miền Nam: sông nước, biển đảo và du lịch gần Sài Gòn'
+        };
+
+        let selectedGuests = 1;
+        let selectedDate = null;
+        let searchQuery = '';
+
+        const tourCategories = {
+            'featured': tour => [1, 2, 5, 7, 9, 17].includes(tour.id),
+            'international': tour => /thái lan|campuchia|lào|hàn quốc|nhật bản|quốc tế|bangkok|seoul|tokyo|siem reap|vientiane|osaka|fuji/i.test(`${tour.name} ${tour.location}`),
+            'budget': tour => tour.price <= 2500000 || /giá rẻ|giá tốt|tiết kiệm|giá mềm|giá rẻ nhất/i.test(tour.description),
+            'north': tour => getTourRegion(tour) === 'north',
+            'central': tour => getTourRegion(tour) === 'central',
+            'south': tour => getTourRegion(tour) === 'south'
+        };
+
+        // Hamburger menu functionality
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const sidebar = document.getElementById('category-sidebar');
+        const overlay = document.getElementById('overlay');
+
+        hamburgerBtn.addEventListener('click', () => {
+            hamburgerBtn.classList.toggle('active');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            hamburgerBtn.classList.remove('active');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Category button functionality
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const newCategory = e.currentTarget.dataset.category;
+                setActiveCategory(newCategory);
+
+                if (window.innerWidth <= 768) {
+                    hamburgerBtn.classList.remove('active');
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                setActiveCategory(e.currentTarget.dataset.category);
+            });
+        });
+
+        document.getElementById('guests-input').addEventListener('input', (e) => {
+            selectedGuests = Math.max(1, parseInt(e.target.value, 10) || 1);
+            filterAndDisplayTours();
+        });
+
+        document.getElementById('date-input').addEventListener('change', (e) => {
+            selectedDate = e.target.value || null;
+            filterAndDisplayTours();
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim().toLowerCase();
+            filterAndDisplayTours();
+        });
+
+        function setActiveCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.toggle('active', b.dataset.category === category));
+            document.querySelectorAll('.filter-chip').forEach(b => b.classList.toggle('active', b.dataset.category === category));
+            filterAndDisplayTours();
+        }
+
+        async function loadTours() {
+            allTours = await fetchTours();
+            filterAndDisplayTours();
+        }
+
+        function filterAndDisplayTours() {
+            let filtered = allTours;
+
+            if (currentCategory !== 'all') {
+                const categoryFilter = tourCategories[currentCategory];
+                if (typeof categoryFilter === 'function') {
+                    filtered = filtered.filter(categoryFilter);
+                }
+            }
+
+            if (selectedGuests > 1) {
+                filtered = filtered.filter(tour => tour.max_guests >= selectedGuests);
+            }
+
+            if (selectedDate) {
+                filtered = filtered.filter(tour => {
+                    if (!tour.start_dates || !Array.isArray(tour.start_dates)) return true;
+                    return tour.start_dates.some(date => date === selectedDate);
+                });
+            }
+
+            if (searchQuery) {
+                filtered = filtered.filter(tour => {
+                    const text = `${tour.name} ${tour.location} ${tour.description || ''}`.toLowerCase();
+                    return text.includes(searchQuery);
+                });
+            }
+
+            // Update title and description
+            const categoryName = {
+                'all': '📍 Tất Cả Tours',
+                'featured': '🏆 Tour Nổi Bật',
+                'international': '✈️ Tour Quốc Tế',
+                'budget': '💰 Du Lịch Giá Rẻ',
+                'north': '🏔️ Tour Miền Bắc',
+                'central': '🏜️ Tour Miền Trung',
+                'south': '🌴 Tour Miền Nam'
+            };
+
+            const baseDesc = categoryDescriptions[currentCategory] || '';
+            let dateText = selectedDate ? ` • Ngày dự kiến: ${new Date(selectedDate).toLocaleDateString('vi-VN')}` : '';
+            if (searchQuery) {
+                dateText += ` • Tìm kiếm: “${searchQuery}”`;
+            }
+
+            document.getElementById('category-title').textContent = categoryName[currentCategory] || 'Tours';
+            document.getElementById('category-desc').textContent = `${baseDesc}${dateText}`;
+
+            displayTours(filtered);
+        }
+
+        function displayTours(tours) {
+            const container = document.getElementById('tours-container');
+            
+            if (tours.length === 0) {
+                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Không tìm thấy tours nào</p>';
+                return;
+            }
+
+            container.innerHTML = tours.map(tour => {
+                const promo = getTourPromo(tour);
+                const promoText = promo ? `<span class="promo-badge">✨ ${promo.label} <span class="promo-code">${promo.code}</span></span>` : '';
+                const regionBadge = `<span class="region-badge">${getTourRegionLabel(tour)}</span>`;
+
+                return `
+                    <div class="card">
+                        <img src="${tour.image_url || 'https://via.placeholder.com/300x200'}" alt="${tour.name}" class="card-image" onerror="this.onerror=null;this.src='/images/tour-fallback.svg'">
+                        <div class="card-body">
+                            <h3 class="card-title">${tour.name}</h3>
+                            <p class="card-text small"><strong>📍 ${tour.location}</strong> ${regionBadge}</p>
+                            <p class="card-text" style="font-size: 0.9rem; color: #555; min-height: 60px;">${tour.description || 'N/A'}</p>
+                            <div class="card-meta">
+                                <span>⏱️ ${tour.duration}</span>
+                                <span>👥 Tối đa: ${tour.max_guests} người</span>
+                            </div>
+                            ${promoText}
+                            <div class="d-flex justify-between align-center" style="margin-top: 1rem;">
+                                <span class="card-price">${formatCurrency(tour.price)}</span>
+                                <button class="btn btn-primary btn-sm" onclick="bookTour(${tour.id}, '${tour.name.replace(/'/g, "\\'")}')">Đặt</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getTourPromo(tour) {
+            const text = `${tour.name} ${tour.location} ${tour.description}`.toLowerCase();
+            const promoMap = [
+                {pattern: /phú quốc/i, label: 'Giảm 20% Phú Quốc', code: 'PHUQUOC20'},
+                {pattern: /mũi né/i, label: 'Mua 1 Tặng 1 Mũi Né', code: 'MUIINE2FOR1'},
+                {pattern: /đà nẵng/i, label: 'Giảm 25% nhóm tại Đà Nẵng', code: 'GROUP5PLUS'},
+                {pattern: /sa pa|sapa/i, label: 'Ưu đãi mùa đông Sa Pa', code: 'WINTER20'},
+                {pattern: /cát bà/i, label: 'Khuyến mãi Cát Bà', code: 'TRAVELVIET5'},
+                {pattern: /hà giang/i, label: 'Tour Hà Giang giảm giá', code: 'SUMMER18'},
+                {pattern: /bangkok|seoul|tokyo|siem reap|vientiane|nhật bản|hàn quốc|campuchia|thái lan/i, label: 'Tour Quốc Tế có ưu đãi', code: 'SUMMER18'},
+                {pattern: /giá rẻ|giá tốt|tiết kiệm|giá mềm|giá rẻ nhất/i, label: 'Giá rẻ tiết kiệm', code: 'TRAVELVIET5'}
+            ];
+            const found = promoMap.find(item => item.pattern.test(text));
+            return found || null;
+        }
+
+        const regionLabels = {
+            north: 'Miền Bắc',
+            central: 'Miền Trung',
+            south: 'Miền Nam',
+            vietnam: 'Việt Nam'
+        };
+
+        function getTourRegion(tour) {
+            const location = `${tour.location}`.toLowerCase();
+            if (/hà nội|lào cai|quảng ninh|ninh bình|hải phòng|sơn la|hà giang|yên bái|lạng sơn|thái nguyên|phú thọ|hòa bình/i.test(location)) {
+                return 'north';
+            }
+            if (/quảng nam|đà nẵng|khánh hòa|bình thuận|lâm đồng|ninh thuận|phú yên|kon tum|thừa thiên|huế|quảng bình/i.test(location)) {
+                return 'central';
+            }
+            if (/hồ chí minh|cần thơ|bà rịa|vũng tàu|an giang|tiền giang|long an|đồng nai|bình dương|tây ninh/i.test(location)) {
+                return 'south';
+            }
+            return 'vietnam';
+        }
+
+        function getTourRegionLabel(tour) {
+            return regionLabels[getTourRegion(tour)] || 'Việt Nam';
+        }
+
+        function bookTour(tourId, tourName) {
+            window.location.href = `/booking?tour=${tourId}&name=${encodeURIComponent(tourName)}`;
+        }
+
+        loadTours();
+
+        // Handle responsive
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                hamburgerBtn.classList.remove('active');
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
